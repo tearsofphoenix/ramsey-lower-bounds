@@ -137,14 +137,133 @@ static int bbmc_exists(const bs_t *adj, const bs_t *cand, int need) {
     return 0;
 }
 
+static int g_base_p = 0;
+static int g_base_t = 0;
+static int g_target_t = 0;
+static bs_t g_base_mask;
+static uint64_t g_subsets_checked = 0;
+static uint64_t g_subsets_pruned_by_base = 0;
+
+/* Enumerate all independent sets I of {g_base_p..N-1} in G (i.e. cliques in ADJ[1]).
+ * For each I, common_b = common blue neighbors of I inside [0..g_base_p-1].
+ * Any blue K_t in G has I = K cap U and J = K cap Base with |I| + |J| = t, J subset common_b.
+ */
+static int enum_added_indep(int k, uint64_t allowed_u, const bs_t *common_b) {
+    if (k > 0) {
+        int need = g_target_t - k;
+        if (need <= 0) return 1;
+        if (need < g_base_t) {
+            g_subsets_checked++;
+            if (bbmc_exists(ADJ[1], common_b, need)) return 1;
+        } else {
+            g_subsets_pruned_by_base++;
+        }
+    }
+    while (allowed_u) {
+        int bit = __builtin_ctzll(allowed_u);
+        allowed_u &= allowed_u - 1;
+        int u = g_base_p + bit;
+        bs_t next_cb;
+        bs_and(&next_cb, common_b, &ADJ[1][u]);
+        uint64_t next_allowed = 0;
+        uint64_t rem = allowed_u;
+        while (rem) {
+            int b2 = __builtin_ctzll(rem);
+            rem &= rem - 1;
+            int v = g_base_p + b2;
+            if (bs_get(&ADJ[1][u], v)) next_allowed |= (1ULL << b2);
+        }
+        if (enum_added_indep(k + 1, next_allowed, &next_cb)) return 1;
+    }
+    return 0;
+}
+
+static int is_base_circulant(int p) {
+    for (int i = 0; i < p; i++) {
+        int ni = (i + 1) % p;
+        for (int j = i + 1; j < p; j++) {
+            int nj = (j + 1) % p;
+            if (bs_get(&ADJ[0][i], j) != bs_get(&ADJ[0][ni], nj)) return 0;
+        }
+    }
+    return 1;
+}
+
+static int gcd_int(int a, int b) {
+    while (b) { int t = a % b; a = b; b = t; }
+    return a;
+}
+
+static int verify_base_blue_clique(int p, int bt) {
+    if (!is_base_circulant(p)) {
+        return bbmc_exists(ADJ[1], &g_base_mask, bt);
+    }
+    /* Base[0..p-1] is verified circulant: v -> (v+1) % p is an automorphism.
+       Therefore any blue K_bt in base can be shifted to contain vertex 0,
+       so base has a blue K_bt iff N_blue(0) & base has a blue K_{bt-1}.
+       Further, find all multiplicative automorphisms v -> (a*v) % p fixing 0. */
+    int mults[64];
+    int n_mults = 0;
+    for (int a = 1; a < p && n_mults < 64; a++) {
+        if (gcd_int(a, p) != 1) continue;
+        int ok = 1;
+        for (int j = 1; j < p; j++) {
+            int aj = (int)(((long long)a * j) % p);
+            if (bs_get(&ADJ[0][0], j) != bs_get(&ADJ[0][0], aj)) {
+                ok = 0;
+                break;
+            }
+        }
+        if (ok) mults[n_mults++] = a;
+    }
+    bs_t nb0;
+    bs_and(&nb0, &ADJ[1][0], &g_base_mask);
+    if (bt <= 2) return (bt == 1) ? 1 : !bs_empty(&nb0);
+
+    /* Iterate over orbits of the verified stabilizer H_0 on P = nb0.
+       Invariant: P is closed under H_0. After verifying no blue K_{bt-2} exists
+       in P & N_blue(u), no blue K_{bt-1} in P can contain u or any a*u mod p. */
+    bs_t P = nb0;
+    while (!bs_empty(&P)) {
+        int u = -1;
+        for (int w = 0; w < NW; w++) {
+            if (P.w[w]) { u = (w << 6) + __builtin_ctzll(P.w[w]); break; }
+        }
+        bs_t sub;
+        bs_and(&sub, &P, &ADJ[1][u]);
+        if (bbmc_exists(ADJ[1], &sub, bt - 2)) return 1;
+        for (int mi = 0; mi < n_mults; mi++) {
+            int au = (int)(((long long)mults[mi] * u) % p);
+            P.w[au >> 6] &= ~(1ULL << (au & 63));
+        }
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
-    if (argc != 4) {
-        fprintf(stderr, "Usage: %s <s> <t> <graph.g6>\n", argv[0]);
+    if (argc != 4 && argc != 7) {
+        fprintf(stderr, "Usage: %s <s> <t> <graph.g6> [--base-prefix <p> <base_t>]\n", argv[0]);
         return 2;
     }
     int s = atoi(argv[1]);
     int t = atoi(argv[2]);
     if (read_g6(argv[3]) != 0) return 2;
+
+    int use_base = 0;
+    if (argc == 7) {
+        if (strcmp(argv[4], "--base-prefix") != 0) {
+            fprintf(stderr, "Unknown option: %s\n", argv[4]);
+            return 2;
+        }
+        use_base = 1;
+        g_base_p = atoi(argv[5]);
+        g_base_t = atoi(argv[6]);
+        g_target_t = t;
+        if (g_base_p <= 0 || g_base_p >= N || N - g_base_p > 64) {
+            fprintf(stderr, "Invalid base prefix p=%d for N=%d (added count must be 1..64)\n", g_base_p, N);
+            return 2;
+        }
+    }
 
     bs_t all;
     bs_zero(&all);
@@ -158,13 +277,39 @@ int main(int argc, char **argv) {
 
     clock_t c1 = clock();
     G_NODES = 0;
-    int has_b = bbmc_exists(ADJ[1], &all, t);
+    int has_b = 0;
+    if (!use_base) {
+        has_b = bbmc_exists(ADJ[1], &all, t);
+    } else {
+        bs_zero(&g_base_mask);
+        for (int i = 0; i < g_base_p; i++) bs_set(&g_base_mask, i);
+        int base_has_bt = verify_base_blue_clique(g_base_p, g_base_t);
+        if (base_has_bt) {
+            fprintf(stderr, "Base prefix [0..%d) has a blue K_%d!\n", g_base_p, g_base_t);
+            has_b = 1;
+        } else {
+            int added = N - g_base_p;
+            uint64_t full_u = (added == 64) ? ~0ULL : ((1ULL << added) - 1ULL);
+            g_subsets_checked = 0;
+            g_subsets_pruned_by_base = 0;
+            has_b = enum_added_indep(0, full_u, &g_base_mask);
+        }
+    }
     uint64_t b_nodes = G_NODES;
     double b_sec = (double)(clock() - c1) / CLOCKS_PER_SEC;
 
-    printf("n=%d has_red_K%d=%d (nodes=%llu, %.3fs) has_blue_K%d=%d (nodes=%llu, %.3fs) => %s\n",
-           N, s, has_r, (unsigned long long)r_nodes, r_sec,
-           t, has_b, (unsigned long long)b_nodes, b_sec,
-           (!has_r && !has_b) ? "VALID_RAMSEY_WITNESS" : "INVALID");
+    if (!use_base) {
+        printf("n=%d has_red_K%d=%d (nodes=%llu, %.3fs) has_blue_K%d=%d (nodes=%llu, %.3fs) => %s\n",
+               N, s, has_r, (unsigned long long)r_nodes, r_sec,
+               t, has_b, (unsigned long long)b_nodes, b_sec,
+               (!has_r && !has_b) ? "VALID_RAMSEY_WITNESS" : "INVALID");
+    } else {
+        printf("n=%d (base=%d, base_t=%d) has_red_K%d=%d (nodes=%llu, %.3fs) has_blue_K%d=%d (subsets_checked=%llu, base_pruned=%llu, nodes=%llu, %.3fs) => %s\n",
+               N, g_base_p, g_base_t, s, has_r, (unsigned long long)r_nodes, r_sec,
+               t, has_b, (unsigned long long)g_subsets_checked,
+               (unsigned long long)g_subsets_pruned_by_base,
+               (unsigned long long)b_nodes, b_sec,
+               (!has_r && !has_b) ? "VALID_RAMSEY_WITNESS" : "INVALID");
+    }
     return (!has_r && !has_b) ? 0 : 1;
 }
