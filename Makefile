@@ -1,7 +1,7 @@
 CC = cc
 CFLAGS = -O3 -Wall -Wextra
 
-.PHONY: all verifiers solvers verify paper clean
+.PHONY: all verifiers solvers verify lean paper clean
 
 all: verifiers solvers
 
@@ -23,6 +23,9 @@ src/tabu_ram4: src/tabu_ram4.c
 
 verify: verifiers
 	python3 verifiers/verify.py
+
+lean:
+	cd lean && lake build
 
 paper:
 	cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex

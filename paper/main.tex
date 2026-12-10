@@ -6,9 +6,9 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{geometry}
-\usepackage{hyperref}
 \usepackage{microtype}
 \usepackage{xcolor}
+\usepackage{hyperref}
 
 \geometry{margin=1in}
 \hypersetup{
@@ -19,204 +19,225 @@
 }
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{remark}{Remark}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{A New Lower Bound $R(4, 17) \ge 201$ via Reverse Vertex Thinning and Exact-Obstruction Tabu Search}}
+\newcommand{\repo}{\url{https://github.com/tearsofphoenix/ramsey-lower-bounds}}
+
+\title{A new lower bound for the Ramsey number $R(4,17)$}
 \author{Isaac Liu \\ \texttt{tearsofphoenix@icloud.com}}
-\date{December 11, 2026}
+\date{December 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-We construct and independently certify a $200$-vertex graph $G$ containing neither a clique of size $4$ nor an independent set of size $17$, establishing the new classical two-color Ramsey lower bound
-\[
-R(4, 17) \ge 201.
-\]
-This strictly improves the longstanding unpublished bound $R(4, 17) \ge 200$ attributed to Liang, Wu, Xu, and Su (2011) in Radziszowski's Dynamic Survey \emph{Small Ramsey Numbers} (DS1, rev.\ 18), and provides the first publicly available, independently verified witness graph exceeding the previously published bound $182$. Our construction introduces a \emph{Reverse Thin-and-Heal} pipeline: rather than extending an existing $(4, 17)$-graph by adding vertices---which frequently induces hollowed-out low-degree vertices and rigid local obstructions---we start from a larger $K_4$-free $(4, 18)$-graph on $211$ vertices, greedily delete $11$ vertices hitting the maximum number of blue $K_{17}$ cliques via BBMC color-ordered enumeration, and eliminate the remaining $568$ blue $K_{17}$ cliques using an exact-obstruction tabu search combining blocking-clique $2$- and $3$-flips, low-degree neutral rebalancing, and mild-rewind rewiring. The resulting $200$-vertex witness is tight ($\omega(G) = 3$, $\alpha(G) = 16$) and has been certified by four independent zero-symmetry full-graph verifiers spanning distinct exact algorithms (BBMC sequential coloring and \"Osterg\aa rd's bottom-up dynamic programming). Complete witness files, verifiers, and search source code are publicly archived at \url{https://github.com/tearsofphoenix/ramsey-lower-bounds}.
+We construct a graph on $200$ vertices that contains no $K_4$ and has no independent set of size $17$. This proves $R(4,17) \ge 201$, improving the previous lower bound $R(4,17) \ge 200$. The graph is obtained from a recent $211$-vertex $(4,18)$-graph of J.~Allen in two steps. First, we delete $11$ vertices greedily so as to destroy as many independent $17$-sets as possible. Then a tabu search on edge flips removes the remaining $568$ independent $17$-sets without creating a $K_4$. The witness has clique number $3$ and independence number $16$. We check this with two exact maximum-clique algorithms of our own, with the Cliquer library, with two third-party checkers, and with a machine-checked proof in the Lean~4 proof assistant. The graph, the checkers, the search code and the Lean proof are publicly available.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Classical Ramsey numbers, $R(4,17)$, lower bounds, BBMC clique search, tabu search, vertex thinning. \\
-\noindent\textbf{MSC 2020:} 05C55, 05D10, 05C85.
+\noindent\textbf{Keywords:} Ramsey numbers, lower bounds, $(4,17)$-graphs, tabu search, formal verification. \\
+\noindent\textbf{MSC 2020:} 05C55, 05D10, 05C85, 68V15.
 
 \section{Introduction}
 
-For positive integers $s, t \ge 2$, the classical two-color Ramsey number $R(s, t)$ is the smallest positive integer $n$ such that every simple graph $G$ on $n$ vertices contains either a clique of order $s$ (a ``red $K_s$'') or an independent set of order $t$ (a ``blue $K_t$''). Exhibiting a single graph $G$ on $n$ vertices with $\omega(G) < s$ and $\alpha(G) < t$---an $(s, t)$-Ramsey graph of order $n$---proves the lower bound $R(s, t) \ge n + 1$.
+The Ramsey number $R(s,t)$ is the least $n$ such that every graph on $n$ vertices contains a clique of size $s$ or an independent set of size $t$. An \emph{$(s,t)$-graph} is a graph with no $K_s$ and no independent set of size $t$. A single $(s,t)$-graph on $n$ vertices proves $R(s,t) \ge n+1$. We think of a graph $G$ as a red/blue colouring of the edges of $K_n$: edges of $G$ are red, non-edges are blue.
 
-In Radziszowski's Dynamic Survey \emph{Small Ramsey Numbers}~\cite{RadziszowskiDS1}, the $s = 4$ row has recently seen substantial progress. Using LLM-guided algorithm evolution (AlphaEvolve), Nagda, Raghavan, and Thakurta~\cite{Nagda2026} improved lower bounds for $R(4, t)$ at $t \in \{13, 14, 15, 16, 18, 19, 20\}$, and subsequent computational searches further advanced several of these cells, including $R(4, 18) \ge 212$~\cite{Allen2026}. Notably, however, $R(4, 17)$ remained unchanged at the lower bound $R(4, 17) \ge 200$ listed as unpublished work by Liang, Wu, Xu, and Su (2011)~\cite{LiaWXS} (with no witness graph archived in the Ramsey Graph Repository~\cite{RamseyGraphsOrg}, where the highest published bound prior to~\cite{LiaWXS} was $R(4, 17) \ge 182$~\cite{LuSS1}).
-
-In this note we prove the following result.
+Radziszowski's dynamic survey~\cite{RadziszowskiDS1} records the known bounds. The row $s = 4$ has moved quickly in 2026. Nagda, Raghavan and Thakurta~\cite{Nagda2026} used AlphaEvolve, an LLM-guided search over search programs, to improve several of its entries. Later computer searches, collected by Allen~\cite{Allen2026}, improved further entries, including $R(4,18) \ge 212$. The entry for $R(4,17)$ has not changed: the survey lists $R(4,17) \ge 200$, attributed to Liang, Wu, Xu and Su~\cite{LiaWXS}. A $199$-vertex $(4,17)$-graph is publicly available (for example, Allen's circulant $(K_4, K_{17}-e)$-graph on $\mathbb{Z}_{199}$~\cite{Allen2026}, which is in particular a $(4,17)$-graph).
 
 \begin{theorem}\label{thm:main}
-$R(4, 17) \ge 201$.
+$R(4,17) \ge 201$.
 \end{theorem}
 
-Theorem~\ref{thm:main} is proved constructively by exhibiting an explicit $200$-vertex graph $G_{200}$ with $\omega(G_{200}) = 3$ and $\alpha(G_{200}) = 16$, verified without any symmetry assumptions by four independent exact clique checkers.
+We prove Theorem~\ref{thm:main} by exhibiting a $(4,17)$-graph $G_{200}$ on $200$ vertices (Section~\ref{sec:witness}). Section~\ref{sec:method} describes how we found it. Section~\ref{sec:verification} describes how we checked it, including a formal proof in Lean~4.
 
-\section{Methodology: Reverse Thin-and-Heal}
+\section{How the graph was found}\label{sec:method}
 
-\subsection{Limitation of Forward \texorpdfstring{$+1$}{+1} Vertex Extension}
+\subsection{Starting from a larger graph}
 
-A standard heuristic for improving an existing bound $R(s, t) \ge n$ is to append one or more vertices to an $(n-1)$-vertex $(s, t)$-witness and apply local edge-flip search to repair the resulting monochromatic cliques. In empirical tests on neighboring cells ($R(4, 13)$ and $R(4, 14)$), we observed a recurring structural failure mode: appended vertices tend to settle at significantly below-average red degree (e.g., red degree $31$ against a graph average of $45.9$). Such hollowed-out vertices create rigid ``twin-seam'' red $K_4$ conflicts whose shared blue neighborhoods are so dense that flipping any single conflict edge spawns hundreds of blue $K_t$ cliques, stalling both tabu search and large-neighborhood SAT repair.
+A common way to improve a bound $R(s,t) \ge n$ is to add a vertex to an $(s,t)$-graph on $n-1$ vertices and repair the resulting monochromatic cliques by local search. In our experiments on the neighbouring cells $R(4,13)$ and $R(4,14)$ this often failed: the new vertex settled at a red degree well below average (for example $31$ against an average of $45.9$), and the search stalled on red $K_4$'s whose repair created many blue $K_t$'s.
 
-\subsection{Reverse Vertex Thinning}
+We therefore start from a larger graph instead. Let $H$ be an $(s,t+1)$-graph on $N > n$ vertices. Every induced subgraph of $H$ is still $K_s$-free, and the independent $t$-sets of $H$ are the only obstructions to being an $(s,t)$-graph. Deleting $N-n$ vertices that meet many independent $t$-sets leaves an $n$-vertex graph with no red $K_s$ and, one hopes, few blue $K_t$'s.
 
-To bypass hollowed-out seams, we invert the direction of initialization. Any $(s, t+1)$-graph $H$ on $N > n$ vertices is already $K_s$-free and avoids $K_{t+1}$ in its complement, so its induced blue $K_t$ cliques are typically sparse and well-distributed across a uniform degree profile. Removing $N - n$ vertices from $H$ strictly preserves $K_s$-freeness while rapidly eliminating blue $K_t$ cliques.
+We took Allen's $(4,18)$-graph on $211$ vertices, \texttt{K4\_K18\_n211.g6}~\cite{Allen2026} (SHA-256 \texttt{64accc4a\ldots 025e1}). Our program \texttt{thin.c} deletes one vertex at a time. At each step it samples up to $50{,}000$ independent $17$-sets with a colouring-based branch-and-bound search~\cite{TomitaSeki2003,SanSegundo2011}, counts how many of them contain each vertex, and deletes a vertex with the largest count. After $11$ deletions we obtain a $200$-vertex graph $G^{(0)}$ with no $K_4$ and exactly $568$ independent $17$-sets. Its red degrees lie in $[39,55]$, and $198$ of its $200$ vertices have red degree in $[48,55]$. Rerunning \texttt{thin.c} with its default parameters on the published seed graph gives the same count of $568$.
 
-Specifically, we start from the $211$-vertex $(4, 18)$-witness \texttt{K4\_K18\_n211.g6}~\cite{Allen2026} (SHA-256 prefix \texttt{64accc4a47c442fd}). Using our BBMC-based thinning tool \texttt{thin.c}, at each of $11$ steps we enumerate blue $K_{17}$ cliques in the current graph via Tomita--San Segundo greedy sequential-coloring branch-and-bound~\cite{Tomita2006,SanSegundo2011}, tally each vertex's participation count, and delete a vertex maximizing blue $K_{17}$ coverage. Thinning from $N = 211$ to $n = 200$ yields an initial graph $G^{(0)}_{200}$ with:
-\begin{itemize}
-    \item $0$ red $K_4$ cliques and only $568$ blue $K_{17}$ cliques;
-    \item a tight, non-hollowed red degree range $[48, 55]$.
-\end{itemize}
+\subsection{Tabu search}
 
-\subsection{Exact-Obstruction BBMC Tabu Search}
-
-Starting from $G^{(0)}_{200}$, we repair the remaining $568$ conflicts using \texttt{tabu\_ram4.c}, a bitset-accelerated tabu search engine that maintains exact counts of red $K_s$ and blue $K_t$ cliques (periodically cross-checked against full BBMC recounting to guarantee zero drift). Beyond standard weighted $1$-flip tabu moves targeting edges in active bad cliques, \texttt{tabu\_ram4.c} incorporates three endgame operators crucial for resolving the final single-digit conflicts:
-
+Starting from $G^{(0)}$, the program \texttt{tabu\_ram4.c} removes the remaining conflicts. It flips one edge at a time, and keeps exact incremental counts of red $K_4$'s and blue $K_{17}$'s, periodically checked against a full recount. Besides weighted single-edge tabu moves on edges of current conflicts, it uses three moves for the final few conflicts:
 \begin{enumerate}
-    \item \textbf{Exact-obstruction $2$- and $3$-flips:} When a candidate edge flip $(u, v)$ is blocked by a small set of newly created cliques in the opposite color, the solver enumerates the exact blocking cliques in $N_{\text{red}}(u) \cap N_{\text{red}}(v)$ (for $K_{s-2}$) or $N_{\text{blue}}(u) \cap N_{\text{blue}}(v)$ (for $K_{t-2}$) and evaluates surgical compound $2$-flips and $3$-flips that simultaneously eliminate the target conflict and disrupt every blocking clique.
-    \item \textbf{Low-degree neutral rebalancing:} Neutral $2$-flips transfer red degree from high-degree vertices to low-degree conflict vertices without increasing the total violation count, preventing degree hollowing during endgame refinement.
-    \item \textbf{Mild-rewind neutral rewiring:} When the search stalls for a short window (e.g., $300$ steps), it rewinds to the best low-conflict state and injects randomized neutral edge swaps to explore distinct basins around the near-solution.
+    \item \textbf{Obstruction-aware compound flips.} When flipping an edge $uv$ would create a few new cliques of the other colour, the program lists these \emph{blocking} cliques exactly: red triangles in $N_{\mathrm{red}}(u) \cap N_{\mathrm{red}}(v)$, or blue $K_{15}$'s in $N_{\mathrm{blue}}(u) \cap N_{\mathrm{blue}}(v)$. It then tries $2$- and $3$-edge flips that remove the target conflict and break every blocking clique.
+    \item \textbf{Degree rebalancing.} Neutral $2$-flips move red degree from high-degree vertices to low-degree vertices that lie in conflicts, without increasing the number of conflicts.
+    \item \textbf{Rewind and perturb.} If there is no improvement for a fixed number of steps (for example $300$), the search returns to the best state found so far and applies random neutral edge swaps.
 \end{enumerate}
 
-Table~\ref{tab:trajectory} summarizes the multi-stage descent from $568$ conflicts to $0$ executed on an Apple M4 Pro workstation (14 cores, 48~GB RAM). In the final stage ($1 \to 0$), exact-obstruction moves fired $19$ times alongside $10$ ejection moves, reaching a valid $(4, 17)$-graph at step $604$ in $77.36$~seconds.
+Table~\ref{tab:trajectory} shows the run. The search was restarted several times from the best graph of the previous run; we call each run a wave. In the last wave the compound flips fired $19$ times, together with $10$ ejection moves, and the search reached a $(4,17)$-graph after $604$ steps ($77$ seconds on an Apple M4 Pro). The final graph $G_{200}$ differs from $G^{(0)}$ in $257$ vertex pairs ($129$ edges added and $128$ removed).
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Descent trajectory from the $211$-vertex $(4, 18)$ seed to the $200$-vertex $(4, 17)$ witness $G_{200}$.}
+\caption{From the $(4,18)$-graph on $211$ vertices to the $(4,17)$-graph $G_{200}$. A conflict is a red $K_4$ or a blue $K_{17}$.}
 \label{tab:trajectory}
-\begin{tabular}{llrrrl}
+\begin{tabular}{llrrr}
 \toprule
-Stage & Operation & Red $K_4$ & Blue $K_{17}$ & Total & Notes \\
+Stage & Operation & Red $K_4$ & Blue $K_{17}$ & Conflicts \\
 \midrule
-Seed & \texttt{K4\_K18\_n211.g6} ($n=211$) & 0 & --- & --- & $(4,18)$-witness~\cite{Allen2026} \\
-Thin & \texttt{thin.c} ($211 \to 200$) & 0 & 568 & 568 & Red degrees $[48, 55]$ \\
-Heal 1 & \texttt{tabu\_ram4} (35\,s) & 1 & 23 & 24 & Rapid bulk repair \\
-Heal 2 & \texttt{tabu\_ram4} (Wave 7) & 1 & 9 & 10 & Hitting set size $1$ \\
-Heal 3 & \texttt{tabu\_ram4} (Wave 8) & 0 & 1 & 1 & Single blue $K_{17}$ left \\
-Heal 4 & \texttt{tabu\_ram4} (Wave 9, 77.36\,s) & \textbf{0} & \textbf{0} & \textbf{0} & Step 604; \texttt{obs=19, ej=10} \\
+Seed & \texttt{K4\_K18\_n211.g6}, $n = 211$ & 0 & --- & --- \\
+Thin & \texttt{thin.c}, $211 \to 200$ & 0 & 568 & 568 \\
+Wave 1 & \texttt{tabu\_ram4}, 35\,s & 1 & 23 & 24 \\
+Wave 7 & \texttt{tabu\_ram4} & 1 & 9 & 10 \\
+Wave 8 & \texttt{tabu\_ram4} & 0 & 1 & 1 \\
+Wave 9 & \texttt{tabu\_ram4}, 77\,s, step 604 & \textbf{0} & \textbf{0} & \textbf{0} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{The Witness Graph \texorpdfstring{$G_{200}$}{G\_200} and Its Invariants}
+The search code does not need to be trusted: Theorem~\ref{thm:main} rests only on the properties of the final graph, which we check directly.
 
-The discovered witness graph $G_{200}$ is archived in Graph6 (\texttt{R4\_17\_n200.g6}), adjacency matrix (\texttt{R4\_17\_n200.adj.txt}), and edge-list (\texttt{R4\_17\_n200.edges.txt}) formats. Table~\ref{tab:invariants} lists its exact structural invariants and cryptographic digests.
+\section{The graph \texorpdfstring{$G_{200}$}{G200}}\label{sec:witness}
+
+We give $G_{200}$ in graph6 format (\texttt{R4\_17\_n200.g6}), as an adjacency matrix and as an edge list. All three files are in the repository~\cite{Repo} and in the ancillary files of this paper. Vertices are numbered $0,\dots,199$. Table~\ref{tab:invariants} lists some invariants.
 
 \begin{table}[ht]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\caption{Structural invariants and cryptographic checksums of the $(4, 17)$-witness $G_{200}$.}
+\small
+\caption{Invariants of $G_{200}$.}
 \label{tab:invariants}
 \begin{tabular}{ll}
 \toprule
 Invariant & Value \\
 \midrule
-Order $n = |V(G_{200})|$ & $200$ \\
-Red edges $|E(G_{200})|$ & $5{,}312$ / $19{,}900$ (density $0.266935$) \\
-Blue edges $|E(\overline{G}_{200})|$ & $14{,}588$ / $19{,}900$ (density $0.733065$) \\
-Red degree range / mean & $[49, 55]$ / $53.1200$ \\
-Blue degree range / mean & $[144, 150]$ / $145.8800$ \\
-Red degree histogram $(d : \text{count})$ & $49{:}1,\; 50{:}3,\; 51{:}14,\; 52{:}24,\; 53{:}71,\; 54{:}85,\; 55{:}2$ \\
-Red triangles ($K_3$) & $20{,}462$ \\
-Common red neighbors (adj.\ / non-adj.) & $[7, 14]$ / $[8, 23]$ \\
-Clique / independence number & $\omega(G_{200}) = 3$, \; $\alpha(G_{200}) = 16$ \\
-SHA-256 (\texttt{.g6}) & {\scriptsize\texttt{b8bda38b7143cd989c4c4927b67257da8436fc93bdeb821cfd187cd1c514291b}} \\
-SHA-256 (\texttt{.adj.txt}) & {\scriptsize\texttt{54aa65b85ac728ebe3370532d3427f7c59d541a9c0dda4b2dad01fb70f12c1ef}} \\
+Vertices & $200$ \\
+Edges & $5{,}312$ of $19{,}900$ pairs (density $0.2669$) \\
+Degrees (min / max / mean) & $49$ / $55$ / $53.12$ \\
+Degree distribution (degree: count) & $49{:}1,\ 50{:}3,\ 51{:}14,\ 52{:}24,\ 53{:}71,\ 54{:}85,\ 55{:}2$ \\
+Triangles & $20{,}462$ \\
+Common neighbours of adjacent pairs & $7$ to $14$ \\
+Common neighbours of non-adjacent pairs & $8$ to $23$ \\
+Clique number $\omega(G_{200})$ & $3$ \\
+Independence number $\alpha(G_{200})$ & $16$ \\
+SHA-256 of \texttt{R4\_17\_n200.g6} & {\scriptsize\texttt{b8bda38b7143cd989c4c4927b67257da8436fc93bdeb821cfd187cd1c514291b}} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Exact Tightness.}
-With vertices indexed $0, 1, \dots, 199$:
-\begin{itemize}
-    \item $\{0, 5, 44\}$ induces a red $K_3$ in $G_{200}$, confirming $\omega(G_{200}) = 3$.
-    \item $\{0, 1, 2, 8, 9, 13, 72, 101, 161, 165, 166, 173, 174, 175, 183, 185\}$ induces a blue $K_{16}$ (independent set of size $16$) in $G_{200}$, confirming $\alpha(G_{200}) = 16$.
-\end{itemize}
-Notably, the red degree distribution of $G_{200}$ is tightly concentrated around $53$--$54$ ($156$ of $200$ vertices have degree $53$ or $54$, and the minimum degree is $49$), reflecting the regularizing effect of reverse vertex thinning.
+The values $\omega(G_{200}) = 3$ and $\alpha(G_{200}) = 16$ are attained, for example, by the triangle $\{0, 5, 44\}$ and by the independent set
+\[
+\{0, 1, 2, 8, 9, 13, 72, 101, 161, 165, 166, 173, 174, 175, 183, 185\}.
+\]
+So $G_{200}$ is not only a $(4,17)$-graph but also has the largest clique and independent set it could have. The graph is connected and has no imposed symmetry.
 
-\section{Independent Zero-Symmetry Verification}
+\section{Verification}\label{sec:verification}
 
-Because $G_{200}$ has no imposed algebraic symmetry, verification is performed directly on the raw $200$-vertex graph without automorphism-orbit reductions. We verified \texttt{R4\_17\_n200.g6} using four independent exact checkers---including both BBMC sequential-coloring branch-and-bound and \"Osterg\aa rd's (2002) bottom-up dynamic-programming maximum-clique algorithm~\cite{Ostergard2002}, which uses no graph coloring---together with a standalone Python cross-format and tightness harness (\texttt{verifiers/verify.py}). All verifiers agree completely (Table~\ref{tab:verify}).
+The claim to check is $\omega(G_{200}) \le 3$ and $\alpha(G_{200}) \le 16$. The first part is easy: for each of the $5{,}312$ edges $uv$, the common neighbourhood of $u$ and $v$ must be independent. The second part needs an exhaustive search. All the checks below work on the whole graph and use no symmetry. The results are in Table~\ref{tab:verify}.
+
+\begin{enumerate}
+    \item \texttt{verify\_bbmc.c}: a bit-parallel colouring branch and bound in the style of Tomita--Seki and San Segundo et al.~\cite{TomitaSeki2003,SanSegundo2011}.
+    \item \texttt{verify\_ostergard.c}: \"Osterg\aa rd's algorithm~\cite{Ostergard2002}, which uses no colouring bound.
+    \item \texttt{verify.py}: checks the SHA-256 digests, checks that the three file formats describe the same graph, checks $K_4$-freeness directly by enumerating all triangles, and checks the two extremal sets above.
+    \item The Cliquer library~\cite{Cliquer} through \texttt{python-igraph}~\cite{igraph}, run on the complement of $G_{200}$.
+    \item Allen's checker \texttt{checkers/check.c}~\cite{Allen2026} and the \texttt{ram check} command of the \texttt{ramsey-kit} toolkit.
+    \item A proof in the Lean~4 proof assistant~\cite{Lean4}, described below.
+\end{enumerate}
 
 \begin{table}[ht]
 \centering
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\caption{Independent zero-symmetry full-graph verification results on \texttt{R4\_17\_n200.g6}.}
+\small
+\caption{Results of the checks on \texttt{R4\_17\_n200.g6}.}
 \label{tab:verify}
-\begin{tabular}{llll}
+\begin{tabular}{lll}
 \toprule
-Verifier & Algorithm & Output & Status \\
+Checker & Algorithm & Result \\
 \midrule
-\texttt{verify\_bbmc} & BBMC sequential coloring & \texttt{red\_K4=0} ($2{,}395$ nodes, $0.00$\,s); & PASS \\
- & & \texttt{blue\_K17=0} ($7.60\times 10^6$ nodes, $1.80$\,s) & \\
-\texttt{verify\_ostergard} & \"Osterg\aa rd DP (no coloring) & \texttt{exact\_omega=3} ($0.001$\,s); & PASS \\
- & & \texttt{exact\_alpha=16} ($8.15\times 10^8$ nodes, $9.74$\,s) & \\
-\texttt{ramsey-kit/ram} & Baseline exact checker & \texttt{n=200 red\_K4=0 blue\_K17=0} & PASS \\
-\texttt{jamesal1/check.c}~\cite{Allen2026} & Third-party exact checker & \texttt{G: no K4; comp: no K17 (VALID)} & PASS \\
+\texttt{verify\_bbmc} & colouring branch and bound & no $K_4$; no independent $17$-set ($7.6 \times 10^6$ nodes) \\
+\texttt{verify\_ostergard} & \"Osterg\aa rd & $\omega = 3$; $\alpha = 16$ ($8.1 \times 10^8$ nodes) \\
+Cliquer (\texttt{igraph}) & \"Osterg\aa rd (weighted) & $\omega = 3$; $\alpha = 16$ \\
+Allen's \texttt{check.c} & bitset clique search & no $K_4$; no independent $17$-set \\
+\texttt{ramsey-kit} & exact clique search & no $K_4$; no independent $17$-set \\
+Lean 4 & verified branch and bound & Theorem~\ref{thm:main}, machine-checked \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Any reader can reproduce the full verification end-to-end in under $15$~seconds via \texttt{make verify} in the accompanying public repository.
+\paragraph{The Lean proof.}
+The Lean development (directory \texttt{lean/} of~\cite{Repo}) uses only the Lean core library. Its main theorem is
+\[
+\texttt{ramsey\_4\_17\_ge\_201} :\ \exists\, A : \texttt{Fin 200} \to \texttt{Fin 200} \to \texttt{Bool},\ \texttt{RamseyWitness 200 4 17}\ A .
+\]
+Here \texttt{RamseyWitness n s t A} says three things. First, \texttt{A} is symmetric and loopless. Second, every list of pairwise distinct vertices that are pairwise joined by red edges (\texttt{A = true}) has length less than $s$. Third, every list of pairwise distinct vertices that are pairwise joined by blue edges (\texttt{A = false}) has length less than $t$. This is exactly the statement $R(s,t) > n$.
 
-\section{Concluding Remarks and Data Availability}
+The proof has two parts. The first part is a clique checker on bitmask-encoded graphs. At each node it colours the candidate set greedily, prunes the node if there are fewer colour classes than the size still needed, and otherwise branches on one vertex. Its soundness theorem is proved in Lean for every input graph, every branching choice and every amount of fuel, and it uses only Lean's standard axioms. Running out of fuel can only make the checker fail, never make it succeed wrongly. The second part runs this checker on $G_{200}$ (for $K_4$) and on its complement (for $K_{17}$; about $1.5 \times 10^7$ search nodes). Both runs, and three routine $200 \times 200$ table checks, are evaluated with \texttt{native\_decide}. These evaluations therefore also trust the Lean compiler (the axioms \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}). The whole development builds in about four minutes on one core.
 
-Reverse Thin-and-Heal offers a simple, general mechanism for transferring progress on larger Ramsey cells $R(s, t+1)$ downward into lagging adjacent cells $R(s, t)$ while preserving degree uniformity. All witness graphs (\texttt{.g6}, \texttt{.adj.txt}, \texttt{.edges.txt}), SHA-256 digests, independent verifiers (\texttt{verify\_bbmc.c}, \texttt{verify\_ostergard.c}, \texttt{verify.py}), and solver code (\texttt{thin.c}, \texttt{tabu\_ram4.c}) are openly available under the MIT License at:
-\begin{center}
-\url{https://github.com/tearsofphoenix/ramsey-lower-bounds}
-\end{center}
+The checks in Table~\ref{tab:verify} use different algorithms and different code. The Lean proof reduces the trusted part to the short definition \texttt{RamseyWitness}, Lean's kernel, and its compiler. Anyone can repeat the C and Python checks with \texttt{make verify} in under a minute, and the Lean proof with \texttt{make lean}.
 
-\begin{thebibliography}{9}
+\section{Remarks}
 
-\bibitem{RadziszowskiDS1}
-S.~P. Radziszowski,
-\emph{Small Ramsey Numbers},
-The Electronic Journal of Combinatorics, Dynamic Survey \#DS1, Revision~18 (2026).
+The method transfers progress on a cell $R(s,t+1)$ to the cell $R(s,t)$ next to it: an $(s,t+1)$-graph is already $K_s$-free, so only the blue $K_t$'s have to be removed. Here it gave a graph with a narrow degree range ($49$ to $55$). Plain vertex addition, by contrast, tends to produce low-degree vertices. Because good $(4,t)$-graphs for many $t$ have recently become available~\cite{Nagda2026,Allen2026}, the same method may help for other cells.
 
-\bibitem{LiaWXS}
-W.~Liang, K.~Wu, X.~Xu, and W.~Su,
-\emph{New Lower Bounds for Seven Classical Ramsey Numbers},
-in preparation (2011); cited as \texttt{[LiaWXS]} in~\cite{RadziszowskiDS1}.
+\paragraph{Data availability.}
+The witness in three formats, the SHA-256 digests, the verifiers, the search programs \texttt{thin.c} and \texttt{tabu\_ram4.c}, and the Lean proof are available under the MIT License at~\cite{Repo}.
 
-\bibitem{LuSS1}
-H.~Luo, W.~Su, and Y.-Q. Shen,
-\emph{New lower bounds for classical Ramsey numbers $R(4, 12)$, $R(5, 11)$ and $R(5, 12)$} (and related cyclic lower bounds for $R(4, 17) \ge 182$),
-cited as \texttt{[LuSS1]} in~\cite{RadziszowskiDS1}.
+\paragraph{Acknowledgements.}
+We thank J.~Allen for making the $(4,18)$-graph used as our starting point and the checker \texttt{check.c} publicly available.
 
-\bibitem{Nagda2026}
-A.~Nagda, P.~Raghavan, and A.~Thakurta,
-\emph{Reinforced Generation of Combinatorial Structures: Ramsey Numbers},
-arXiv:2603.09172 (2026).
+\begin{thebibliography}{99}
 
 \bibitem{Allen2026}
 J.~Allen,
-\emph{ramsey\_records: Verified Ramsey Number Lower Bounds} (witness \texttt{K4\_K18\_n211.g6} and independent checker \texttt{checkers/check.c}),
-\url{https://github.com/jamesal1/ramsey_records} (2026).
+\emph{ramsey\_records: verified Ramsey number lower bounds},
+\url{https://github.com/jamesal1/ramsey_records}, 2026.
+Graphs \texttt{K4\_K18\_n211.g6} and \texttt{K4\_K17e\_n199.g6} and checker \texttt{checkers/check.c}; accessed December 2026.
 
-\bibitem{RamseyGraphsOrg}
-Ramsey Graph Repository,
-\url{https://ramseygraphs.org} (accessed December 2026).
+\bibitem{igraph}
+G.~Cs\'ardi and T.~Nepusz,
+The igraph software package for complex network research,
+\emph{InterJournal Complex Systems} 1695 (2006).
 
-\bibitem{Tomita2006}
-E.~Tomita, A.~Tanaka, and H.~Takahashi,
-\emph{The worst-case time complexity for generating all maximal cliques and computational experiments},
-Theoretical Computer Science \textbf{363}(1) (2006), 28--42.
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+The Lean 4 theorem prover and programming language,
+in: \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science 12699, Springer, 2021, 625--635.
 
-\bibitem{SanSegundo2011}
-P.~San Segundo, D.~Rodr\'{\i}guez-Losada, and A.~Jim\'enez,
-\emph{An exact bit-parallel algorithm for the maximum clique problem},
-Computers \& Operations Research \textbf{38}(2) (2011), 571--581.
+% TODO(author): check the exact title, status and key against DS1.18.
+\bibitem{LiaWXS}
+W.~Liang, K.~Wu, X.~Xu and W.~Su,
+New lower bounds for seven classical Ramsey numbers,
+cited in~\cite{RadziszowskiDS1}.
+
+\bibitem{Nagda2026}
+A.~Nagda, P.~Raghavan and A.~Thakurta,
+Reinforced generation of combinatorial structures: Ramsey numbers,
+arXiv:2603.09172, 2026.
+
+\bibitem{Cliquer}
+S.~Niskanen and P.~R.~J. \"Osterg\aa rd,
+\emph{Cliquer User's Guide, Version 1.0},
+Technical Report T48, Communications Laboratory, Helsinki University of Technology, 2003.
 
 \bibitem{Ostergard2002}
 P.~R.~J. \"Osterg\aa rd,
-\emph{A fast algorithm for the maximum clique problem},
-Discrete Applied Mathematics \textbf{120}(1--3) (2002), 197--207.
+A fast algorithm for the maximum clique problem,
+\emph{Discrete Applied Mathematics} 120 (2002), 197--207.
+
+\bibitem{RadziszowskiDS1}
+S.~P. Radziszowski,
+Small Ramsey numbers,
+\emph{Electronic Journal of Combinatorics}, Dynamic Survey DS1, revision 18 (24 April 2026).
+
+\bibitem{Repo}
+I.~Liu,
+\emph{ramsey-lower-bounds},
+\repo, 2026.
+
+\bibitem{SanSegundo2011}
+P.~San Segundo, D.~Rodr\'{\i}guez-Losada and A.~Jim\'enez,
+An exact bit-parallel algorithm for the maximum clique problem,
+\emph{Computers \& Operations Research} 38 (2011), 571--581.
+
+\bibitem{TomitaSeki2003}
+E.~Tomita and T.~Seki,
+An efficient branch-and-bound algorithm for finding a maximum clique,
+in: \emph{Discrete Mathematics and Theoretical Computer Science (DMTCS 2003)}, Lecture Notes in Computer Science 2731, Springer, 2003, 278--289.
 
 \end{thebibliography}
 
