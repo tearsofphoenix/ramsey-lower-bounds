@@ -1,0 +1,19 @@
+{
+  "rule": "hept4",
+  "witness": "R10_22_n2492.g6",
+  "k": 9,
+  "p": 11,
+  "H": "components/K9_K11_n617.g6",
+  "clique": [
+    0,
+    1,
+    2,
+    9,
+    10,
+    18,
+    274,
+    467
+  ],
+  "upstream_spec": "components/K9_K11_n617.spec.json",
+  "notes": "Hept4 7-cycle gluing of K9_K11_n617 (617 vertices) and an 8-clique: 4*617 + 3*8 = 2492 vertices, proving R(10,22) >= 2493."
+}

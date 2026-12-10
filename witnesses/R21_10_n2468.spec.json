@@ -1,0 +1,9 @@
+{
+  "rule": "xxer",
+  "witness": "R21_10_n2468.g6",
+  "k": 11,
+  "l": 10,
+  "input": "complement:components/K9_K11_n617.g6",
+  "upstream_spec": "components/K9_K11_n617.spec.json",
+  "notes": "XXER (2004, Thm. 9) 4-copy gluing of complement(K9_K11_n617) (11,9)-graph: 4*617 = 2468 vertices avoiding K_21 and indep 10-set, proving R(10,21) = R(21,10) >= 2469."
+}
