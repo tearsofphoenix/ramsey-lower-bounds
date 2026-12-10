@@ -19,3 +19,6 @@ paper/*.fdb_latexmk
 .DS_Store
 __pycache__/
 *.pyc
+
+# Lean build output
+lean/.lake/

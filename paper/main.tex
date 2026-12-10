@@ -40,13 +40,13 @@ R(10, 22) \ge 2493, \quad
 R(10, 21) \ge 2469, \quad
 R(10, 12) \ge 859.
 \]
-Our results strictly improve the standing world records for $R(4, 17)$ ($+1$ over the 2011 unpublished bound $200$, and $+19$ over the prior published bound $182$), $R(4, 21)$ ($+2$ over the December~2026 bound $265$, $+7$ over the Ramsey Graph Repository bound $260$, and $+25$ over Radziszowski's Dynamic Survey DS1 rev.~18 bound $242$), $R(10, 22)$ ($+4$ over $2489$, $+10$ over the DS1-implied bound $2483$), and $R(10, 21)$ ($+4$ over the $2465$ bound implied by XXER Theorem~9, providing the first publicly archived explicit $(10, 21)$-witness). For $R(10, 12) \ge 859$, we independently construct three distinct $37$-vertex $(10, 3)$-extensions of a $24$-vertex $K_9$-free induced subgraph of $\mathrm{Paley}(797)$, yielding an independently certified $858$-vertex explicit witness matching the concurrent December~8, 2026 attested entry on \emph{Leaps in Bounds} and strictly improving the prior verified explicit witness ($858$) and AlphaEvolve ($856$).
+Our results strictly improve the standing world records for $R(4, 17)$ ($+1$ over the bound $200$ listed in Radziszowski's Dynamic Survey DS1 rev.~18), $R(4, 21)$ ($+2$ over the December~2026 bound $265$, $+7$ over the Ramsey Graph Repository bound $260$, and $+25$ over Radziszowski's Dynamic Survey DS1 rev.~18 bound $242$), $R(10, 22)$ ($+4$ over $2489$, $+10$ over the DS1-implied bound $2483$), and $R(10, 21)$ ($+4$ over the $2465$ bound implied by XXER Theorem~9, providing the first publicly archived explicit $(10, 21)$-witness). For $R(10, 12) \ge 859$, we independently construct three distinct $37$-vertex $(10, 3)$-extensions of a $24$-vertex $K_9$-free induced subgraph of $\mathrm{Paley}(797)$, yielding an independently certified $858$-vertex explicit witness matching the concurrent December~8, 2026 attested entry on \emph{Leaps in Bounds} and strictly improving the prior verified explicit witness ($858$) and AlphaEvolve ($856$).
 
 To achieve these bounds on a single workstation, we introduce three complementary computational techniques alongside structural gluing cascades: (i)~\emph{Reverse Thin-and-Heal}, which initializes a $(4, 17)$ search by deleting $11$ vertices from a $211$-vertex $(4, 18)$-graph to preserve degree uniformity before applying exact-obstruction BBMC $2$/$3$-flip tabu search; (ii)~\emph{Lazy Hitting-Set Saturate-and-Extend}, which grows a $K_4$-free circulant-prefix $(4, 21)$-graph by two vertices via on-demand BBMC blue-$K_{20}$ witness discovery; and (iii)~\emph{Inverse XSR Gluing via Bitset Simulated Annealing}, which extracts a dense $K_{k-1}$-free common subgraph $M$ from $G$ first and then synthesizes an optimal $(k, 3)$-graph $H \supseteq M$ around $M$. All witness graphs, cryptographic digests, standalone verifiers, and solver source code are archived at \url{https://github.com/tearsofphoenix/ramsey-lower-bounds}.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Classical Ramsey numbers, $R(4,17)$, $R(4,21)$, $R(10,12)$, $R(10,21)$, $R(10,22)$, BBMC clique search, tabu search, vertex thinning, Xu--Shao--Radziszowski gluing. \\
-\noindent\textbf{MSC 2020:} 05C55, 05D10, 05C85.
+\noindent\textbf{MSC 2020:} 05C55, 05D10, 05C85, 68V15.
 
 \section{Introduction}
 
@@ -77,7 +77,7 @@ Table~\ref{tab:summary} places each certified bound against the state of the art
 \toprule
 Cell & New & Order $n$ & Prior Best Known & Gain & Method \\
 \midrule
-$R(4, 17)$ & $\mathbf{201}$ & $200$ & $200$ (\cite{LiaWXS}, unpub.); $182$ (\cite{LuSS1}, pub.) & $+1$ ($+19$ pub.) & Reverse Thin-and-Heal \\
+$R(4, 17)$ & $\mathbf{201}$ & $200$ & $200$ (\cite{LiaWXS}; public $199$-vertex witness in~\cite{Allen2026}) & $+1$ & Reverse Thin-and-Heal \\
 $R(4, 21)$ & $\mathbf{267}$ & $266$ & $265$ (\cite{Allen2026}); $260$ (\cite{RamseyGraphsOrg}); $242$ (\cite{RadziszowskiDS1}) & $+2$ ($+25$ DS1) & Lazy Saturate-and-Extend \\
 $R(10, 22)$ & $\mathbf{2493}$ & $2{,}492$ & $2489$ (\cite{Allen2026}); $2483$ (DS1 implied) & $+4$ ($+10$ DS1) & \texttt{hept4} 7-cycle cascade \\
 $R(10, 21)$ & $\mathbf{2469}$ & $2{,}468$ & $2465$ (XXER from~\cite{Nagda2026}; $0$ in~\cite{RamseyGraphsOrg}) & $+4$ (1st \texttt{.g6}) & XXER Thm.~9 cascade \\
@@ -94,7 +94,7 @@ $R(10, 12)$ & $\mathbf{859}^*$ & $858$ & $858$ (\cite{Allen2026}); $856$ (\cite{
 
 Improving a bound $R(s, t) \ge n$ by appending vertices to an $(n-1)$-vertex $(s, t)$-graph frequently produces hollowed-out vertices of abnormally low red degree whose shared blue neighborhoods trap local search in rigid ``twin-seam'' obstructions. To avoid this failure mode, we invert the initialization direction: starting from a larger $K_4$-free $(4, 18)$-graph on $N = 211$ vertices (\texttt{K4\_K18\_n211.g6}~\cite{Allen2026}), any vertex deletion strictly preserves $K_4$-freeness while rapidly eliminating blue $K_{17}$ cliques.
 
-Using our BBMC-based thinning tool \texttt{src/thin.c}, at each of $11$ greedy steps we enumerate blue $K_{17}$ cliques via Tomita--San Segundo greedy sequential-coloring branch-and-bound~\cite{Tomita2006,SanSegundo2011} and delete a vertex maximizing blue $K_{17}$ coverage. Thinning $211 \to 200$ yields an initial $200$-vertex graph $G^{(0)}_{200}$ with $0$ red $K_4$ cliques, only $568$ blue $K_{17}$ cliques, and a uniform red degree range $[48, 55]$.
+Using our BBMC-based thinning tool \texttt{src/thin.c}, at each of $11$ greedy steps we enumerate blue $K_{17}$ cliques via greedy sequential-coloring branch-and-bound~\cite{TomitaSeki2003,SanSegundo2011} and delete a vertex maximizing blue $K_{17}$ coverage. Thinning $211 \to 200$ yields an initial $200$-vertex graph $G^{(0)}_{200}$ with $0$ red $K_4$ cliques and only $568$ blue $K_{17}$ cliques. Its red degrees lie in $[39, 55]$, and $198$ of its $200$ vertices have red degree in $[48, 55]$. Rerunning \texttt{thin.c} with its default parameters on the published seed graph gives the same count of $568$.
 
 \subsection{Exact-Obstruction BBMC Tabu Search}
 
@@ -104,19 +104,28 @@ Starting from $G^{(0)}_{200}$, our bitset tabu solver \texttt{src/tabu\_ram4.c} 
     \item \textbf{Low-degree neutral rebalancing:} Neutral $2$-flips transfer red degree from high-degree vertices to low-degree conflict vertices without increasing total violations.
     \item \textbf{Mild-rewind neutral rewiring:} Short-window stalls ($300$ steps) rewind to the best near-solution and apply randomized neutral edge swaps.
 \end{enumerate}
-Conflicts descended monotonically across four stages: $568 \to 24 \to 10 \to 1 \to 0$, with the final stage resolving the last blue $K_{17}$ at step $604$ in $77.36$~seconds ($19$ exact-obstruction moves, $10$ ejections).
+Conflicts descended monotonically across four stages: $568 \to 24 \to 10 \to 1 \to 0$, with the final stage resolving the last blue $K_{17}$ at step $604$ in $77.36$~seconds ($19$ exact-obstruction moves, $10$ ejections). The final witness differs from $G^{(0)}_{200}$ in $257$ vertex pairs ($129$ edges added, $128$ removed). For comparison, a $199$-vertex $(4,17)$-graph was already public: Allen's circulant $(K_4, K_{17}-e)$-graph \texttt{K4\_K17e\_n199.g6}~\cite{Allen2026} is in particular a $(4,17)$-graph.
 
-\subsection{Invariants and Four-Checker Zero-Symmetry Certification of \texorpdfstring{$G_{200}$}{G\_200}}
+\subsection{Invariants and Certification of \texorpdfstring{$G_{200}$}{G\_200}}
 
 The witness $G_{200}$ (\texttt{R4\_17\_n200.g6}, full SHA-256 in Table~\ref{tab:hashes}) has $n = 200$ vertices, $5{,}312$ red edges (density $0.266935$), $20{,}462$ red triangles, and a tightly concentrated red degree profile $[49, 55]$ (mean $53.12$; histogram $49{:}1$, $50{:}3$, $51{:}14$, $52{:}24$, $53{:}71$, $54{:}85$, $55{:}2$). It is exact-tight: $\{0, 5, 44\}$ induces a red $K_3$ ($\omega = 3$), and the $16$-vertex set $\{0, 1, 2, 8, 9, 13, 72, 101,\allowbreak 161, 165, 166, 173, 174, 175, 183, 185\}$ induces a blue $K_{16}$ ($\alpha = 16$).
 
-With zero symmetry assumptions, $G_{200}$ passed four independent exact checkers:
+Without any symmetry assumptions, $G_{200}$ passed the following independent checks:
 \begin{itemize}
     \item \texttt{verifiers/verify\_bbmc} (BBMC coloring): \texttt{red\_K4=0} ($2{,}395$ nodes, $0.000$\,s), \texttt{blue\_K17=0} ($7.60 \times 10^6$ nodes, $1.801$\,s);
     \item \texttt{verifiers/verify\_ostergard} (\"Osterg\aa rd DP~\cite{Ostergard2002}, zero coloring): \texttt{exact\_omega=3} ($0.001$\,s), \texttt{exact\_alpha=16} ($8.15 \times 10^8$ nodes, $9.736$\,s);
     \item \texttt{ramsey-kit/ram check}: \texttt{n=200 red\_K4=0 blue\_K17=0};
-    \item \texttt{jamesal1/check.c}~\cite{Allen2026}: \texttt{G: no K4; complement: no K17; VALID}.
+    \item \texttt{jamesal1/check.c}~\cite{Allen2026}: \texttt{G: no K4; complement: no K17; VALID};
+    \item Cliquer~\cite{Cliquer} via \texttt{python-igraph}~\cite{igraph}: $\omega(G_{200}) = 3$ and $\omega(\overline{G}_{200}) = 16$;
+    \item a formal proof in Lean~4~\cite{Lean4}, described below.
 \end{itemize}
+
+\paragraph{Lean 4 proof.}
+The directory \texttt{lean/} of the archive contains a self-contained Lean~4 development (core library only, no Mathlib) whose main theorem is
+\[
+\texttt{ramsey\_4\_17\_ge\_201} :\ \exists\, A : \texttt{Fin 200} \to \texttt{Fin 200} \to \texttt{Bool},\ \texttt{RamseyWitness 200 4 17}\ A ,
+\]
+where \texttt{RamseyWitness n s t A} states that $A$ is symmetric and loopless, every list of pairwise distinct, pairwise red-adjacent vertices has length less than $s$, and every list of pairwise distinct, pairwise blue-adjacent vertices has length less than $t$; this is exactly $R(s,t) > n$. The proof consists of a bitset greedy-colouring branch-and-bound clique checker, whose soundness is proved in Lean for every input graph, every branching choice and every amount of fuel (using only Lean's standard axioms), and of two runs of this checker on $G_{200}$ and its complement (about $1.5 \times 10^7$ search nodes for $K_{17}$). These runs, and three routine $200 \times 200$ table checks, are evaluated with \texttt{native\_decide} and therefore also trust the Lean compiler (axioms \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}). The development builds in about four minutes on one core (\texttt{make lean}).
 
 \section{Lazy Hitting-Set Saturate-and-Extend: \texorpdfstring{$R(4, 21) \ge 267$}{R(4, 21) >= 267}}
 
@@ -211,22 +220,19 @@ Running \texttt{make verify} in the public archive compiles both C exact verifie
 \url{https://github.com/tearsofphoenix/ramsey-lower-bounds}
 \end{center}
 
-\begin{thebibliography}{12}
+\begin{thebibliography}{99}
 
 \bibitem{RadziszowskiDS1}
 S.~P. Radziszowski,
 \emph{Small Ramsey Numbers},
 Electron.\ J.\ Combin., Dynamic Survey \#DS1, Revision~18 (2026).
 
+% TODO(author): check the exact title, status and key against DS1.18.
 \bibitem{LiaWXS}
 W.~Liang, K.~Wu, X.~Xu, and W.~Su,
 \emph{New Lower Bounds for Seven Classical Ramsey Numbers},
-in preparation (2011); cited as \texttt{[LiaWXS]} in~\cite{RadziszowskiDS1}.
+cited in~\cite{RadziszowskiDS1}.
 
-\bibitem{LuSS1}
-H.~Luo, W.~Su, and Y.-Q. Shen,
-\emph{New lower bounds for classical Ramsey numbers $R(4, 12)$, $R(5, 11)$ and $R(5, 12)$} (and cyclic bound $R(4, 17) \ge 182$),
-cited as \texttt{[LuSS1]} in~\cite{RadziszowskiDS1}.
 
 \bibitem{XXER2004}
 X.~Xu, Z.~Xie, G.~Exoo, and S.~P. Radziszowski,
@@ -266,10 +272,25 @@ Ramsey Graph Repository,
 Leaps in Bounds Collaborative Database (entry \texttt{ramsey-10-12-lower-859}, attested December~8, 2026),
 \url{https://leapsinbounds.org} (accessed December 2026).
 
-\bibitem{Tomita2006}
-E.~Tomita, A.~Tanaka, and H.~Takahashi,
-\emph{The worst-case time complexity for generating all maximal cliques and computational experiments},
-Theoret.\ Comput.\ Sci.\ \textbf{363}(1) (2006), 28--42.
+\bibitem{TomitaSeki2003}
+E.~Tomita and T.~Seki,
+\emph{An efficient branch-and-bound algorithm for finding a maximum clique},
+in: Discrete Mathematics and Theoretical Computer Science (DMTCS 2003), Lecture Notes in Comput.\ Sci.\ \textbf{2731}, Springer, 2003, 278--289.
+
+\bibitem{Cliquer}
+S.~Niskanen and P.~R.~J. \"Osterg\aa rd,
+\emph{Cliquer User's Guide, Version 1.0},
+Technical Report T48, Communications Laboratory, Helsinki University of Technology, 2003.
+
+\bibitem{igraph}
+G.~Cs\'ardi and T.~Nepusz,
+\emph{The igraph software package for complex network research},
+InterJournal Complex Systems 1695 (2006).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Comput.\ Sci.\ \textbf{12699}, Springer, 2021, 625--635.
 
 \bibitem{SanSegundo2011}
 P.~San Segundo, D.~Rodr\'{\i}guez-Losada, and A.~Jim\'enez,

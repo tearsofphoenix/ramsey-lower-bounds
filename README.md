@@ -6,7 +6,7 @@ Verified witness graphs, independent exact & structural verifiers, search code, 
 
 | Ramsey Bound | Prior Best Known (Dec 11, 2026) | Gain | Witness (`n`) | Method | SHA-256 (`.g6`) | Certificate |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
-| **`R(4, 17) >= 201`** | `200` (`[LiaWXS]` 2011 unpub.; `182` pub. `[LuSS1]`) | **+1** (+19 pub.) | [`R4_17_n200.g6`](witnesses/R4_17_n200.g6) (`n = 200`) | Reverse Thin-and-Heal | `b8bda38b7143...1c514291b` | [`R4_17_n200_CERT.md`](certificates/R4_17_n200_CERT.md) |
+| **`R(4, 17) >= 201`** | `200` (Liang–Wu–Xu–Su, as listed in DS1.18; public 199-vertex witness in Allen's repo) | **+1** | [`R4_17_n200.g6`](witnesses/R4_17_n200.g6) (`n = 200`) | Reverse Thin-and-Heal | `b8bda38b7143...1c514291b` | [`R4_17_n200_CERT.md`](certificates/R4_17_n200_CERT.md) |
 | **`R(4, 21) >= 267`** | `265` (Allen Dec 3, 2026); `260` (RGR); `252` (Yu); `242` (DS1) | **+2** (+25 DS1) | [`R4_21_n266.g6`](witnesses/R4_21_n266.g6) (`n = 266`) | Lazy Saturate-and-Extend | `6897e4b63f23...08dc945e7a0` | [`R4_21_n266_CERT.md`](certificates/R4_21_n266_CERT.md) |
 | **`R(10, 22) >= 2493`** | `2489` (Allen Dec 6, 2026); `2483` (DS1 implied) | **+4** (+10 DS1) | [`R10_22_n2492.g6`](witnesses/R10_22_n2492.g6) (`n = 2492`) | `hept4` 7-Cycle Cascade | `52cc7b31e3c5...e7da0e80cda2` | [`R10_22_n2492_CERT.md`](certificates/R10_22_n2492_CERT.md) |
 | **`R(10, 21) >= 2469`** | `2465` (XXER Thm. 9 from AlphaEvolve `617`; `0` `.g6` in RGR) | **+4** (1st `.g6`) | [`R21_10_n2468.g6`](witnesses/R21_10_n2468.g6) (`n = 2468`) | `XXER` Thm. 9 Cascade | `12797e4f2533...b27532085f379` | [`R21_10_n2468_CERT.md`](certificates/R21_10_n2468_CERT.md) |
@@ -30,11 +30,25 @@ This compiles both standalone C exact clique verifiers—**BBMC sequential-color
 4. **`R(10, 12) >= 859` (`n = 858`)**: Exact XSR one-part reconstruction from `Paley(797)` and `H_R10_3_n37.g6` over the verified `K_9`-free 24-vertex common subgraph `M` (`ω(M) = 8`), plus independent verification of `H_R10_3_n37.g6` by both `verify_bbmc 10 3` and `verify_ostergard 10 3`;
 5. **`R(10, 22) >= 2493` (`n = 2492`) & `R(10, 21) >= 2469` (`n = 2468`)**: Exact chained gluing verification via [`verifiers/verify_glue.py`](verifiers/verify_glue.py) covering the upstream `K9_K11_n617.g6` XSR certificate (`R9_9_n564_AE_core.g6` + `R9_3_n35_AE_c.g6`, `verify_bbmc`/`verify_ostergard` on `R9_3_n35_AE_c.g6`), the verified 8-clique `C` for `hept4(K9_K11_n617, C)`, and `XXER(complement(K9_K11_n617))`.
 
-Every record was additionally cross-checked against independent third-party checkers from `jamesal1/ramsey_records` (`check.c`, `check_kj.py`, `check_glue.py`); see each individual certificate in [`certificates/`](certificates/).
+Every record was additionally cross-checked against independent third-party checkers from `jamesal1/ramsey_records` (`check.c`, `check_kj.py`, `check_glue.py`); see each individual certificate in [`certificates/`](certificates/). `R(4, 17) >= 201` was also checked with the Cliquer library (through `python-igraph`, giving `α = 16`).
+
+## Lean 4 Formal Proof of `R(4, 17) >= 201`
+
+[`lean/`](lean/) contains a self-contained Lean 4 proof (no Mathlib) of
+
+```lean
+theorem Ramsey417.ramsey_4_17_ge_201 : ∃ A : Fin 200 → Fin 200 → Bool, RamseyWitness 200 4 17 A
+```
+
+The soundness of the clique checker is proved in Lean. The runs of the checker on the witness use `native_decide`, so they also trust the Lean compiler. See [`lean/README.md`](lean/README.md) for the trusted base.
+
+```bash
+make lean   # about 4 minutes
+```
 
 ## Methods & Source Code
 
-- **Reverse Thin-and-Heal (`src/thin.c`, `src/tabu_ram4.c`)**: Deletes 11 vertices from the 211-vertex `(4, 18)`-witness `K4_K18_n211.g6` to maximize blue `K_17` coverage while keeping red degrees uniform `[48..55]`, then heals the remaining 568 conflicts to `0` using exact-obstruction BBMC 2/3-flip tabu search (`R(4, 17) >= 201`).
+- **Reverse Thin-and-Heal (`src/thin.c`, `src/tabu_ram4.c`)**: Deletes 11 vertices from the 211-vertex `(4, 18)`-witness `K4_K18_n211.g6` to maximize blue `K_17` coverage (568 blue `K_17` left; red degrees `39..55`, 198 of 200 vertices in `48..55`), then heals the remaining 568 conflicts to `0` using exact-obstruction BBMC 2/3-flip tabu search (`R(4, 17) >= 201`).
 - **Lazy Hitting-Set Saturate-and-Extend (`src/lazy_extend.c`)**: Exploiting the circulant base prefix `G[0..251]` (`α <= 18`), maintains a candidate triangle-free neighborhood `S` for a new vertex `w` and lazily discovers violating blue `K_20` witnesses in `V \ S` via BBMC, killing each by either growing `S` or adding a `K_4`-safe base-to-added edge (`R(4, 21) >= 267`, `+2` over `n = 264`).
 - **Inverse XSR Gluing via Bitset Simulated Annealing (`src/find_M2.c`, `src/extend_H_sa.c`)**: First extracts a high-density, blue-triangle-free, `K_{k-1}`-free 24-vertex induced subgraph `M` inside `Paley(797)`, then fixes `M` on `0..23` and optimizes a 37-vertex `(10, 3)`-graph `H` around `M` via 64-bit bitset SA (`R(10, 12) >= 859`, 3 distinct solutions found in 24–65s).
 - **Gluing Cascades (`verifiers/verify_glue.py`)**: Propagates the Dec 7, 2026 `(9, 11)`-graph `K9_K11_n617.g6` through both the Lean-verified `hept4` 7-cycle construction (`R(10, 22) >= 2493`) and XXER Theorem 9 (`R(10, 21) >= 2469`).
