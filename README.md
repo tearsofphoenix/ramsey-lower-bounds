@@ -52,6 +52,7 @@ make lean   # about 4 minutes
 - **Lazy Hitting-Set Saturate-and-Extend (`src/lazy_extend.c`)**: Exploiting the circulant base prefix `G[0..251]` (`α <= 18`), maintains a candidate triangle-free neighborhood `S` for a new vertex `w` and lazily discovers violating blue `K_20` witnesses in `V \ S` via BBMC, killing each by either growing `S` or adding a `K_4`-safe base-to-added edge (`R(4, 21) >= 267`, `+2` over `n = 264`).
 - **Inverse XSR Gluing via Bitset Simulated Annealing (`src/find_M2.c`, `src/extend_H_sa.c`)**: First extracts a high-density, blue-triangle-free, `K_{k-1}`-free 24-vertex induced subgraph `M` inside `Paley(797)`, then fixes `M` on `0..23` and optimizes a 37-vertex `(10, 3)`-graph `H` around `M` via 64-bit bitset SA (`R(10, 12) >= 859`, 3 distinct solutions found in 24–65s).
 - **Gluing Cascades (`verifiers/verify_glue.py`)**: Propagates the Dec 7, 2026 `(9, 11)`-graph `K9_K11_n617.g6` through both the Lean-verified `hept4` 7-cycle construction (`R(10, 22) >= 2493`) and XXER Theorem 9 (`R(10, 21) >= 2469`).
+- **Full Research Codebase ([`src/research/`](src/research/))**: Archives all 38 additional C/Python solvers (Cayley/`Z_2`/`Z_3` CEGAR, LNS SAT/MILP, tabu v1–v3, hitting-set, XSR embedding, joint `(M, H)` co-annealing, and `ramsey-kit`); see [`src/research/README.md`](src/research/README.md).
 
 ## Preprint (arXiv Format)
 
