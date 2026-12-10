@@ -1,0 +1,18 @@
+# Compiled binaries
+verifiers/verify_bbmc
+verifiers/verify_ostergard
+src/thin
+src/tabu_ram4
+
+# LaTeX intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+
+# OS / Python
+.DS_Store
+__pycache__/
+*.pyc
