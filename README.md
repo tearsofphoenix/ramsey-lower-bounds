@@ -37,10 +37,12 @@ Every record was additionally cross-checked against independent third-party chec
 [`lean/`](lean/) contains a self-contained Lean 4 proof (no Mathlib) of
 
 ```lean
-theorem Ramsey417.ramsey_4_17_ge_201 : ∃ A : Fin 200 → Fin 200 → Bool, RamseyWitness 200 4 17 A
+theorem RamseyLean.R4_17_n200.ramsey_lower : ∃ A : Fin 200 → Fin 200 → Bool, RamseyWitness 200 4 17 A
 ```
 
 The soundness of the clique checker is proved in Lean. The runs of the checker on the witness use `native_decide`, so they also trust the Lean compiler. See [`lean/README.md`](lean/README.md) for the trusted base.
+
+The library is generic: `python3 lean/gen_cert.py <graph.g6> <s> <t>` generates a certificate for any witness graph.
 
 ```bash
 make lean   # about 4 minutes

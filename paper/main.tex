@@ -23,7 +23,7 @@
 \newtheorem{proposition}{Proposition}
 \newtheorem{remark}{Remark}
 
-\title{\textbf{Five Certified Classical Two-Color Ramsey Lower Bounds via Reverse Thinning, Lazy Hitting-Set Extension, Inverse XSR Gluing, and Gluing Cascades}}
+\title{\textbf{New Lower Bounds for Five Classical Ramsey Numbers, with Independent and Formal Verification}}
 \author{Isaac Liu \\ \texttt{tearsofphoenix@icloud.com}}
 \date{December 11, 2026}
 
@@ -32,17 +32,15 @@
 \maketitle
 
 \begin{abstract}
-We construct and independently certify explicit witness graphs establishing five new or independently verified classical two-color Ramsey lower bounds:
+We give explicit witness graphs for the classical two-colour Ramsey lower bounds
 \[
 R(4, 17) \ge 201, \quad
 R(4, 21) \ge 267, \quad
-R(10, 22) \ge 2493, \quad
+R(10, 12) \ge 859, \quad
 R(10, 21) \ge 2469, \quad
-R(10, 12) \ge 859.
+R(10, 22) \ge 2493.
 \]
-Our results strictly improve the standing world records for $R(4, 17)$ ($+1$ over the bound $200$ listed in Radziszowski's Dynamic Survey DS1 rev.~18), $R(4, 21)$ ($+2$ over the December~2026 bound $265$, $+7$ over the Ramsey Graph Repository bound $260$, and $+25$ over Radziszowski's Dynamic Survey DS1 rev.~18 bound $242$), $R(10, 22)$ ($+4$ over $2489$, $+10$ over the DS1-implied bound $2483$), and $R(10, 21)$ ($+4$ over the $2465$ bound implied by XXER Theorem~9, providing the first publicly archived explicit $(10, 21)$-witness). For $R(10, 12) \ge 859$, we independently construct three distinct $37$-vertex $(10, 3)$-extensions of a $24$-vertex $K_9$-free induced subgraph of $\mathrm{Paley}(797)$, yielding an independently certified $858$-vertex explicit witness matching the concurrent December~8, 2026 attested entry on \emph{Leaps in Bounds} and strictly improving the prior verified explicit witness ($858$) and AlphaEvolve ($856$).
-
-To achieve these bounds on a single workstation, we introduce three complementary computational techniques alongside structural gluing cascades: (i)~\emph{Reverse Thin-and-Heal}, which initializes a $(4, 17)$ search by deleting $11$ vertices from a $211$-vertex $(4, 18)$-graph to preserve degree uniformity before applying exact-obstruction BBMC $2$/$3$-flip tabu search; (ii)~\emph{Lazy Hitting-Set Saturate-and-Extend}, which grows a $K_4$-free circulant-prefix $(4, 21)$-graph by two vertices via on-demand BBMC blue-$K_{20}$ witness discovery; and (iii)~\emph{Inverse XSR Gluing via Bitset Simulated Annealing}, which extracts a dense $K_{k-1}$-free common subgraph $M$ from $G$ first and then synthesizes an optimal $(k, 3)$-graph $H \supseteq M$ around $M$. All witness graphs, cryptographic digests, standalone verifiers, and solver source code are archived at \url{https://github.com/tearsofphoenix/ramsey-lower-bounds}.
+All five build on graphs published in 2026 by J.~Allen and by the AlphaEvolve project, and we state precisely what is new in each. The first two are obtained by computer search starting from Allen's graphs and improve the best bounds we know of by $1$ and $2$. For $R(4,17)$ we delete $11$ vertices from a $211$-vertex $(4,18)$-graph and repair the remaining independent $17$-sets by tabu search. For $R(4,21)$ we add two vertices, and edges to the added part, to a $264$-vertex $(4,21)$-graph while keeping its $252$-vertex circulant core fixed. The bound $R(10,12) \ge 859$ is an independent rediscovery: an entry with the same value was submitted to the \emph{Leaps in Bounds} database three days earlier, and we provide a public, independently verified witness. The bounds for $R(10,21)$ and $R(10,22)$ are direct corollaries of known gluing theorems applied to Allen's recent $617$-vertex $(9,11)$-graph. Every witness is checked by several independent programs, and the bound $R(4,17) \ge 201$ is also proved in the Lean~4 proof assistant. All graphs, verifiers, search code and Lean sources are available at \url{https://github.com/tearsofphoenix/ramsey-lower-bounds}.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Classical Ramsey numbers, $R(4,17)$, $R(4,21)$, $R(10,12)$, $R(10,21)$, $R(10,22)$, BBMC clique search, tabu search, vertex thinning, Xu--Shao--Radziszowski gluing. \\
@@ -78,10 +76,10 @@ Table~\ref{tab:summary} places each certified bound against the state of the art
 Cell & New & Order $n$ & Prior Best Known & Gain & Method \\
 \midrule
 $R(4, 17)$ & $\mathbf{201}$ & $200$ & $200$ (\cite{LiaWXS}; public $199$-vertex witness in~\cite{Allen2026}) & $+1$ & Reverse Thin-and-Heal \\
-$R(4, 21)$ & $\mathbf{267}$ & $266$ & $265$ (\cite{Allen2026}); $260$ (\cite{RamseyGraphsOrg}); $242$ (\cite{RadziszowskiDS1}) & $+2$ ($+25$ DS1) & Lazy Saturate-and-Extend \\
-$R(10, 22)$ & $\mathbf{2493}$ & $2{,}492$ & $2489$ (\cite{Allen2026}); $2483$ (DS1 implied) & $+4$ ($+10$ DS1) & \texttt{hept4} 7-cycle cascade \\
-$R(10, 21)$ & $\mathbf{2469}$ & $2{,}468$ & $2465$ (XXER from~\cite{Nagda2026}; $0$ in~\cite{RamseyGraphsOrg}) & $+4$ (1st \texttt{.g6}) & XXER Thm.~9 cascade \\
-$R(10, 12)$ & $\mathbf{859}^*$ & $858$ & $858$ (\cite{Allen2026}); $856$ (\cite{Nagda2026}); $859^*$ (\cite{LeapsInBounds}) & $+1$ verified$^*$ & Inverse XSR ($|M|{=}24, H_{37}$) \\
+$R(4, 21)$ & $\mathbf{267}$ & $266$ & $265$ (\cite{Allen2026}) & $+2$ & Lazy Saturate-and-Extend \\
+$R(10, 22)$ & $\mathbf{2493}$ & $2{,}492$ & $2489$ (\cite{Allen2026}) & $+4$ & corollary (\texttt{hept4}) \\
+$R(10, 21)$ & $\mathbf{2469}$ & $2{,}468$ & $2465$ (XXER Thm.~9 applied to~\cite{Nagda2026}) & $+4$ & corollary (XXER Thm.~9) \\
+$R(10, 12)$ & $859^*$ & $858$ & $859^*$ (\cite{LeapsInBounds}); $858$ (\cite{Allen2026}) & $0^*$ & Inverse XSR ($|M|{=}24, H_{37}$) \\
 \bottomrule
 \end{tabular}
 \vspace{4pt}
@@ -123,9 +121,9 @@ Without any symmetry assumptions, $G_{200}$ passed the following independent che
 \paragraph{Lean 4 proof.}
 The directory \texttt{lean/} of the archive contains a self-contained Lean~4 development (core library only, no Mathlib) whose main theorem is
 \[
-\texttt{ramsey\_4\_17\_ge\_201} :\ \exists\, A : \texttt{Fin 200} \to \texttt{Fin 200} \to \texttt{Bool},\ \texttt{RamseyWitness 200 4 17}\ A ,
+\texttt{R4\_17\_n200.ramsey\_lower} :\ \exists\, A : \texttt{Fin 200} \to \texttt{Fin 200} \to \texttt{Bool},\ \texttt{RamseyWitness 200 4 17}\ A ,
 \]
-where \texttt{RamseyWitness n s t A} states that $A$ is symmetric and loopless, every list of pairwise distinct, pairwise red-adjacent vertices has length less than $s$, and every list of pairwise distinct, pairwise blue-adjacent vertices has length less than $t$; this is exactly $R(s,t) > n$. The proof consists of a bitset greedy-colouring branch-and-bound clique checker, whose soundness is proved in Lean for every input graph, every branching choice and every amount of fuel (using only Lean's standard axioms), and of two runs of this checker on $G_{200}$ and its complement (about $1.5 \times 10^7$ search nodes for $K_{17}$). These runs, and three routine $200 \times 200$ table checks, are evaluated with \texttt{native\_decide} and therefore also trust the Lean compiler (axioms \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}). The development builds in about four minutes on one core (\texttt{make lean}).
+where \texttt{RamseyWitness n s t A} states that $A$ is symmetric and loopless, every list of pairwise distinct, pairwise red-adjacent vertices has length less than $s$, and every list of pairwise distinct, pairwise blue-adjacent vertices has length less than $t$; this is exactly $R(s,t) > n$. The proof consists of a bitset greedy-colouring branch-and-bound clique checker, whose soundness is proved in Lean for every input graph, every branching choice and every amount of fuel (using only Lean's standard axioms), and of two runs of this checker on $G_{200}$ and its complement (about $1.5 \times 10^7$ search nodes for $K_{17}$). These runs, and three routine $200 \times 200$ table checks, are evaluated with \texttt{native\_decide} and therefore also trust the Lean compiler (axioms \texttt{Lean.ofReduceBool} and \texttt{Lean.trustCompiler}). The development builds in about four minutes on one core (\texttt{make lean}). The checker and the reduction to \texttt{RamseyWitness} are generic: the script \texttt{lean/gen\_cert.py} turns any graph6 file and any pair $(s,t)$ into such a certificate.
 
 \section{Lazy Hitting-Set Saturate-and-Extend: \texorpdfstring{$R(4, 21) \ge 267$}{R(4, 21) >= 267}}
 
@@ -149,7 +147,7 @@ Because $B$ is never modified, Proposition~\ref{prop:base} remains valid across 
 
 \subsection{Invariants and Independent Certification of \texorpdfstring{$G_{266}$}{G\_266}}
 
-The witness $G_{266}$ (full SHA-256 in Table~\ref{tab:hashes}) has $n = 266$ vertices, $8{,}610$ red edges (density $0.244290$), $36{,}656$ red triangles, and red degree range $[42, 68]$ (mean $64.737$). Its $14$ added vertices $252..265$ have red degrees $(51, 67, 66, 42, 66, 63, 58,\allowbreak 66, 66, 55, 66, 63, 59, 49)$ with $39$ internal edges among them. Exact tightness is witnessed by the red $K_3$ on $\{0, 1, 2\}$ ($\omega = 3$) and the independent $20$-set $\{2, 24, 29, 40, 75, 92, 97, 119, 135, 162,\allowbreak 165, 181, 184, 218, 227, 230, 241, 255, 261, 265\}$ ($\alpha = 20$).
+The witness $G_{266}$ (full SHA-256 in Table~\ref{tab:hashes}) has $n = 266$ vertices, $8{,}610$ red edges (density $0.244290$), $36{,}656$ red triangles, and red degree range $[42, 68]$ (mean $64.737$). Its $14$ added vertices $252..265$ have red degrees $(51, 67, 66, 42, 66, 63, 58,\allowbreak 66, 66, 55, 66, 63, 59, 49)$ with $39$ internal edges among them. Compared with Allen's \texttt{K4\_K21\_n264.g6}, the first $264$ vertices of $G_{266}$ keep their labels, the circulant core on $\{0,\dots,251\}$ is unchanged, and $294$ edges are added ($290$ between the core and the $12$ previously attached vertices, $4$ among those $12$); no edge is removed. The new material is these $294$ edges and the two new vertices $264, 265$ with their $107$ edges. Exact tightness is witnessed by the red $K_3$ on $\{0, 1, 2\}$ ($\omega = 3$) and the independent $20$-set $\{2, 24, 29, 40, 75, 92, 97, 119, 135, 162,\allowbreak 165, 181, 184, 218, 227, 230, 241, 255, 261, 265\}$ ($\alpha = 20$).
 
 $G_{266}$ passed three independent exact verifiers:
 \begin{itemize}
@@ -182,12 +180,12 @@ Gluing $G = \mathrm{Paley}(797)$ and our archived $37$-vertex extension $H_{37}$
 
 \section{Gluing Cascades from \texorpdfstring{$R(9, 11) \ge 618$}{R(9, 11) >= 618}: \texorpdfstring{$R(10, 22) \ge 2493$}{R(10, 22) >= 2493} and \texorpdfstring{$R(10, 21) \ge 2469$}{R(10, 21) >= 2469}}
 
-On December~7, 2026, J.~Allen~\cite{Allen2026} constructed a $617$-vertex $(9, 11)$-graph $H_{617}$ (\texttt{K9\_K11\_n617.g6}) via Lemma~\ref{lem:xsr} by gluing Mathon's $564$-vertex $(9, 9)$-graph and a $35$-vertex $(9, 3)$-graph over an $18$-vertex $K_8$-free common subgraph ($\omega(M) = 7$), improving AlphaEvolve's $616$-vertex witness by $+1$. Propagating $H_{617}$ through two gluing theorems immediately yields two uncontested world records:
+On December~7, 2026, J.~Allen~\cite{Allen2026} constructed a $617$-vertex $(9, 11)$-graph $H_{617}$ (\texttt{K9\_K11\_n617.g6}) via Lemma~\ref{lem:xsr} by gluing Mathon's $564$-vertex $(9, 9)$-graph and a $35$-vertex $(9, 3)$-graph over an $18$-vertex $K_8$-free common subgraph ($\omega(M) = 7$), improving AlphaEvolve's $616$-vertex witness by $+1$. Applying two known gluing theorems to $H_{617}$ immediately gives the following two bounds; they are corollaries of Allen's graph and of these theorems, and we claim no new idea for them:
 
 \begin{enumerate}
     \item \textbf{$R(10, 22) \ge 2493$ via \texttt{hept4} 7-cycle gluing~\cite{Jang2026,Allen2026}:} For $k \ge 4$ and $p \ge 2$, placing four copies of a $(k, p)$-graph $H$ at positions $\{1, 2, 5, 6\}$ of $C_7$ and three copies of a clique $C \subseteq V(H)$ at positions $\{0, 3, 4\}$ (joining $(s, x)$ and $(t, y)$ iff $(s - t) \bmod 7 \in \{1, 6\}$ and $x = y$, or $(s - t) \bmod 7 \notin \{1, 6\}$ and $xy \in E(H)$) produces a $(k + 1, 2p)$-graph on $4|H| + 3|C|$ vertices (formally proved in Lean~4 as \texttt{HeptGlue.ramsey\_hept}~\cite{Allen2026}). Using the verified $8$-clique $C = \{0, 1, 2, 9, 10, 18, 274, 467\} \subseteq V(H_{617})$ gives $G_{2492}$ (\texttt{R10\_22\_n2492.g6}, $4 \cdot 617 + 3 \cdot 8 = 2{,}492$ vertices, $1{,}044{,}342$ edges), proving $R(10, 22) \ge 2493$ ($+4$ over~\cite{Allen2026}).
 
-    \item \textbf{$R(10, 21) \ge 2469$ via XXER Theorem~9~\cite{XXER2004}:} For $k \ge 2$ and $\ell \ge 5$, applying the $4$-copy construction of Xu, Xie, Exoo, and Radziszowski~\cite[Theorem~9]{XXER2004} to a $(k, \ell - 1)$-graph $G$ produces a $(2k - 1, \ell)$-graph on $4|G|$ vertices. Taking $G = \overline{H}_{617}$ (an $(11, 9)$-graph, so $k = 11, \ell = 10 \ge 5$) produces $G_{2468}$ (\texttt{R21\_10\_n2468.g6}, $4 \cdot 617 = 2{,}468$ vertices, $2{,}018{,}796$ edges) avoiding red $K_{21}$ and blue $K_{10}$, proving $R(10, 21) = R(21, 10) \ge 2469$ ($+4$ over the $2465$ bound implied by AlphaEvolve's $H_{616}$, and the first explicit archived witness graph for $R(10, 21)$).
+    \item \textbf{$R(10, 21) \ge 2469$ via XXER Theorem~9~\cite{XXER2004}:} For $k \ge 2$ and $\ell \ge 5$, applying the $4$-copy construction of Xu, Xie, Exoo, and Radziszowski~\cite[Theorem~9]{XXER2004} to a $(k, \ell - 1)$-graph $G$ produces a $(2k - 1, \ell)$-graph on $4|G|$ vertices. Taking $G = \overline{H}_{617}$ (an $(11, 9)$-graph, so $k = 11, \ell = 10 \ge 5$) produces $G_{2468}$ (\texttt{R21\_10\_n2468.g6}, $4 \cdot 617 = 2{,}468$ vertices, $2{,}018{,}796$ edges) avoiding red $K_{21}$ and blue $K_{10}$, proving $R(10, 21) = R(21, 10) \ge 2469$ ($+4$ over the $2465$ bound implied by AlphaEvolve's $H_{616}$, and, to our knowledge, the first archived explicit witness graph for $R(10, 21)$).
 \end{enumerate}
 
 Our standalone structural verifier \texttt{verifiers/verify\_glue.py} checks the complete recursive chain: upstream XSR reconstruction of $H_{617}$ from its $564$- and $35$-vertex components (with \texttt{verify\_bbmc} and \texttt{verify\_ostergard} certifying \texttt{R9\_3\_n35\_AE\_c.g6} in $0.000$\,s), clique validity of $C$, and exact edge-for-edge identity of both $G_{2492}$ and $G_{2468}$, matching \texttt{jamesal1/check\_glue.py} edge-for-edge.

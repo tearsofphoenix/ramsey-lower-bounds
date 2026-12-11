@@ -16,7 +16,7 @@ being large enough, or on the input graph being symmetric: exhausted fuel only m
 the checker answer `false` ("no certificate"), never a wrong `true`.
 -/
 
-namespace Ramsey417
+namespace RamseyLean
 
 /-! ## Bitmask primitives -/
 
@@ -294,4 +294,4 @@ theorem search_sound (M : Array Nat) :
       · rw [Bool.and_eq_true] at h
         exact branch_sound M P k _ (search_sound M f _ _ h.1) (search_sound M f _ _ h.2)
 
-end Ramsey417
+end RamseyLean
