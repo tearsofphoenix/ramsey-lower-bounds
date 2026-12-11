@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these witness graphs, verifiers or Lean certificates, please cite them as below."
+type: software
+title: "ramsey-lower-bounds: witness graphs, verifiers and Lean 4 certificates for classical Ramsey lower bounds"
+abstract: >-
+  Explicit witness graphs for the classical two-colour Ramsey lower bounds
+  R(4,17) >= 201, R(4,21) >= 267, R(10,12) >= 859, R(10,21) >= 2469 and
+  R(10,22) >= 2493, together with independent exact verifiers, the search code,
+  a generic Lean 4 library that turns a graph6 witness into a machine-checked
+  certificate (including a certificate for R(4,17) >= 201), and the preprint.
+authors:
+  - family-names: Liu
+    given-names: Isaac
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/tearsofphoenix/ramsey-lower-bounds"
+keywords:
+  - Ramsey numbers
+  - lower bounds
+  - graph theory
+  - combinatorics
+  - Lean 4
+  - formal verification
