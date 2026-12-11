@@ -149,11 +149,12 @@ Because $B$ is never modified, Proposition~\ref{prop:base} remains valid across 
 
 The witness $G_{266}$ (full SHA-256 in Table~\ref{tab:hashes}) has $n = 266$ vertices, $8{,}610$ red edges (density $0.244290$), $36{,}656$ red triangles, and red degree range $[42, 68]$ (mean $64.737$). Its $14$ added vertices $252..265$ have red degrees $(51, 67, 66, 42, 66, 63, 58,\allowbreak 66, 66, 55, 66, 63, 59, 49)$ with $39$ internal edges among them. Compared with Allen's \texttt{K4\_K21\_n264.g6}, the first $264$ vertices of $G_{266}$ keep their labels, the circulant core on $\{0,\dots,251\}$ is unchanged, and $294$ edges are added ($290$ between the core and the $12$ previously attached vertices, $4$ among those $12$); no edge is removed. The new material is these $294$ edges and the two new vertices $264, 265$ with their $107$ edges. Exact tightness is witnessed by the red $K_3$ on $\{0, 1, 2\}$ ($\omega = 3$) and the independent $20$-set $\{2, 24, 29, 40, 75, 92, 97, 119, 135, 162,\allowbreak 165, 181, 184, 218, 227, 230, 241, 255, 261, 265\}$ ($\alpha = 20$).
 
-$G_{266}$ passed three independent exact verifiers:
+$G_{266}$ passed four independent exact verifiers; the first three use the circulant structure of the core, the fourth searches the whole graph:
 \begin{itemize}
     \item \texttt{jamesal1/check\_kj.py --base-prefix 252}~\cite{Allen2026}: verifies $G[0..251]$ automorphisms ($|\mathrm{Aut}| = 1{,}008$), proves base avoids $K_{19}$, full graph avoids red $K_4$ and blue $K_{21}$ (\texttt{result: VALID});
     \item \texttt{verifiers/verify\_bbmc 4 21 --base-prefix 252 19}: runtime-verifies circulant shift and Klein-four stabilizer on $G[0..251]$ edge-for-edge, proves \texttt{has\_red\_K4=0} ($3{,}326$ nodes, $0.000$\,s) and \texttt{has\_blue\_K21=0} ($107$ active subsets, $66$ base-pruned, $5.44 \times 10^7$ nodes, $12.465$\,s);
-    \item Independent bitset BBMC subset checker (\texttt{bbmc\_lib.c}): \texttt{red\_K4=0, blue\_K21=0} ($107$ subsets, $1.67$\,s).
+    \item Independent bitset BBMC subset checker (\texttt{bbmc\_lib.c}): \texttt{red\_K4=0, blue\_K21=0} ($107$ subsets, $1.67$\,s);
+    \item \texttt{verifiers/verify\_recolor 4 21}: a full-graph greedy-recolouring branch and bound that uses no symmetry and no base-prefix decomposition: \texttt{has\_red\_K4=0}, \texttt{has\_blue\_K21=0} ($2.55 \times 10^9$ nodes, $791$\,s).
 \end{itemize}
 
 \section{Inverse XSR Gluing via Bitset SA: \texorpdfstring{$R(10, 12) \ge 859$}{R(10, 12) >= 859}}
