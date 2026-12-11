@@ -1,6 +1,7 @@
 # Compiled binaries
 verifiers/verify_bbmc
 verifiers/verify_ostergard
+verifiers/verify_recolor
 src/thin
 src/tabu_ram4
 src/lazy_extend
@@ -22,3 +23,6 @@ __pycache__/
 
 # Lean build output
 lean/.lake/
+
+# Private drafts (emails, posts)
+outreach/
