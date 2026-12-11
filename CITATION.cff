@@ -12,8 +12,13 @@ authors:
   - family-names: Liu
     given-names: Isaac
 version: 1.0.0
+doi: 10.5281/zenodo.25075903
 date-released: 2026-12-11
 license: MIT
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25075903
+    description: "Zenodo archive of release v1.0.0"
 repository-code: "https://github.com/tearsofphoenix/ramsey-lower-bounds"
 keywords:
   - Ramsey numbers

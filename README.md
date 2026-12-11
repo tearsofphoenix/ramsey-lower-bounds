@@ -1,5 +1,7 @@
 # Classical Ramsey Number Lower Bounds
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25075903.svg)](https://doi.org/10.5281/zenodo.25075903)
+
 Verified witness graphs, independent exact & structural verifiers, search code, and arXiv preprint establishing **five** new or independently certified classical two-color Ramsey lower bounds (December 2026).
 
 ## Certified Records
@@ -7,10 +9,10 @@ Verified witness graphs, independent exact & structural verifiers, search code, 
 | Ramsey Bound | Prior Best Known (Dec 11, 2026) | Gain | Witness (`n`) | Method | SHA-256 (`.g6`) | Certificate |
 | :--- | :--- | :---: | :---: | :--- | :--- | :--- |
 | **`R(4, 17) >= 201`** | `200` (Liang–Wu–Xu–Su, as listed in DS1.18; public 199-vertex witness in Allen's repo) | **+1** | [`R4_17_n200.g6`](witnesses/R4_17_n200.g6) (`n = 200`) | Reverse Thin-and-Heal | `b8bda38b7143...1c514291b` | [`R4_17_n200_CERT.md`](certificates/R4_17_n200_CERT.md) |
-| **`R(4, 21) >= 267`** | `265` (Allen Dec 3, 2026); `260` (RGR); `252` (Yu); `242` (DS1) | **+2** (+25 DS1) | [`R4_21_n266.g6`](witnesses/R4_21_n266.g6) (`n = 266`) | Lazy Saturate-and-Extend | `6897e4b63f23...08dc945e7a0` | [`R4_21_n266_CERT.md`](certificates/R4_21_n266_CERT.md) |
-| **`R(10, 22) >= 2493`** | `2489` (Allen Dec 6, 2026); `2483` (DS1 implied) | **+4** (+10 DS1) | [`R10_22_n2492.g6`](witnesses/R10_22_n2492.g6) (`n = 2492`) | `hept4` 7-Cycle Cascade | `52cc7b31e3c5...e7da0e80cda2` | [`R10_22_n2492_CERT.md`](certificates/R10_22_n2492_CERT.md) |
-| **`R(10, 21) >= 2469`** | `2465` (XXER Thm. 9 from AlphaEvolve `617`; `0` `.g6` in RGR) | **+4** (1st `.g6`) | [`R21_10_n2468.g6`](witnesses/R21_10_n2468.g6) (`n = 2468`) | `XXER` Thm. 9 Cascade | `12797e4f2533...b27532085f379` | [`R21_10_n2468_CERT.md`](certificates/R21_10_n2468_CERT.md) |
-| **`R(10, 12) >= 859`**\* | `858` (Allen Dec 6, 2026); `856` (AlphaEvolve); `859` attested\* | **+1** verified\* | [`R10_12_n858.g6`](witnesses/R10_12_n858.g6) (`n = 858`) | Inverse XSR (`|M|=24`, `H_37`) | `a6569c261872...232a55b19b8f3a` | [`R10_12_n858_CERT.md`](certificates/R10_12_n858_CERT.md) |
+| **`R(4, 21) >= 267`** | `265` (Allen, Dec 3, 2026) | **+2** | [`R4_21_n266.g6`](witnesses/R4_21_n266.g6) (`n = 266`) | Lazy Saturate-and-Extend | `6897e4b63f23...08dc945e7a0` | [`R4_21_n266_CERT.md`](certificates/R4_21_n266_CERT.md) |
+| **`R(10, 22) >= 2493`** | `2489` (Allen, Dec 6, 2026) | **+4** (corollary) | [`R10_22_n2492.g6`](witnesses/R10_22_n2492.g6) (`n = 2492`) | `hept4` 7-Cycle Cascade | `52cc7b31e3c5...e7da0e80cda2` | [`R10_22_n2492_CERT.md`](certificates/R10_22_n2492_CERT.md) |
+| **`R(10, 21) >= 2469`** | `2465` (XXER Thm. 9 applied to AlphaEvolve's 616-vertex graph) | **+4** (corollary) | [`R21_10_n2468.g6`](witnesses/R21_10_n2468.g6) (`n = 2468`) | `XXER` Thm. 9 Cascade | `12797e4f2533...b27532085f379` | [`R21_10_n2468_CERT.md`](certificates/R21_10_n2468_CERT.md) |
+| **`R(10, 12) >= 859`**\* | `859` attested\* (Leaps in Bounds, Dec 8, 2026); `858` (Allen, Dec 6, 2026) | **0** (independent rediscovery)\* | [`R10_12_n858.g6`](witnesses/R10_12_n858.g6) (`n = 858`) | Inverse XSR (`|M|=24`, `H_37`) | `a6569c261872...232a55b19b8f3a` | [`R10_12_n858_CERT.md`](certificates/R10_12_n858_CERT.md) |
 
 \* For `R(10, 12) >= 859`: `AlexxRussell` submitted an *attested* (externally checked, not yet auto-verified on-site) entry `ramsey-10-12-lower-859` on `leapsinbounds.org` on December 8, 2026. Our `R10_12_n858.g6` is an independently discovered, publicly archived `.g6` witness (with 3 distinct 37-vertex `(10, 3)` component extensions found in 24–65s) independently verified end-to-end by both our verifier suite and `jamesal1/ramsey_records/checkers/check_glue.py`.
 
@@ -55,6 +57,10 @@ make lean   # about 4 minutes
 - **Inverse XSR Gluing via Bitset Simulated Annealing (`src/find_M2.c`, `src/extend_H_sa.c`)**: First extracts a high-density, blue-triangle-free, `K_{k-1}`-free 24-vertex induced subgraph `M` inside `Paley(797)`, then fixes `M` on `0..23` and optimizes a 37-vertex `(10, 3)`-graph `H` around `M` via 64-bit bitset SA (`R(10, 12) >= 859`, 3 distinct solutions found in 24–65s).
 - **Gluing Cascades (`verifiers/verify_glue.py`)**: Propagates the Dec 7, 2026 `(9, 11)`-graph `K9_K11_n617.g6` through both the Lean-verified `hept4` 7-cycle construction (`R(10, 22) >= 2493`) and XXER Theorem 9 (`R(10, 21) >= 2469`).
 - **Full Research Codebase ([`src/research/`](src/research/))**: Archives all 38 additional C/Python solvers (Cayley/`Z_2`/`Z_3` CEGAR, LNS SAT/MILP, tabu v1–v3, hitting-set, XSR embedding, joint `(M, H)` co-annealing, and `ramsey-kit`); see [`src/research/README.md`](src/research/README.md).
+
+## Citation
+
+Please cite the Zenodo archive [doi:10.5281/zenodo.25075903](https://doi.org/10.5281/zenodo.25075903). GitHub's "Cite this repository" button uses [`CITATION.cff`](CITATION.cff).
 
 ## Preprint (arXiv Format)
 
